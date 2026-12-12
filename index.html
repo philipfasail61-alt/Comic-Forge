@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ComicForge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14112b;--paper:#fffdf5;--sky:#2b3bff;--sun:#ffd23f;--pink:#ff3d7f;--mint:#2ec4a6;--gray:#6b6a80}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;font-weight:700;color:var(--ink);background:var(--sky);
+ background-image:radial-gradient(rgba(255,255,255,.18) 1.6px,transparent 1.8px);background-size:14px 14px;min-height:100vh;
+ padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;flex-wrap:wrap}
+.brand{font-family:Bangers,cursive;font-size:34px;letter-spacing:1.5px;color:var(--sun);text-shadow:3px 3px 0 var(--ink);-webkit-text-stroke:1.5px var(--ink);margin:0;flex:1;white-space:nowrap}
+.pill{background:var(--paper);border:3px solid var(--ink);border-radius:999px;padding:6px 12px;box-shadow:3px 3px 0 var(--ink);font-weight:800;display:flex;gap:6px;align-items:center}
+button,.btn{font:inherit;font-weight:800;cursor:pointer;background:var(--sun);color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:10px 14px;box-shadow:4px 4px 0 var(--ink);text-decoration:none;display:inline-block}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+button:disabled{opacity:.55;cursor:wait}
+button.pink{background:var(--pink);color:#fff}button.ghost{background:var(--paper)}
+:focus-visible{outline:4px solid var(--pink);outline-offset:2px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:4px 14px 12px;scrollbar-width:none}
+nav button{white-space:nowrap;background:var(--paper)}nav button.on{background:var(--pink);color:#fff}
+main{padding:0 14px 40px;max-width:980px;margin:0 auto}
+.panel{background:var(--paper);border:4px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);padding:16px;margin-bottom:18px}
+h2{font-family:Bangers,cursive;font-weight:400;letter-spacing:1px;font-size:28px;margin:0 0 10px}
+label{display:block;margin:10px 0 4px;font-size:14px;color:var(--gray)}
+textarea,input,select{width:100%;font:inherit;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:8px;padding:10px}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.card{border:3px solid var(--ink);background:#fff;border-radius:6px;overflow:hidden;box-shadow:4px 4px 0 var(--ink)}
+.card img{width:100%;display:block;aspect-ratio:1/1;object-fit:cover;background:#ddd}
+.card .meta{padding:8px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.card .meta b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.result img{max-width:100%;border:4px solid var(--ink);border-radius:4px;display:block;margin:12px 0}
+.chat{max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+.bub{border:3px solid var(--ink);border-radius:16px;padding:10px 12px;max-width:92%;white-space:pre-wrap;word-wrap:break-word}
+.bub.u{align-self:flex-end;background:var(--sun)}.bub.a{align-self:flex-start;background:#fff}
+.hint{color:var(--gray);font-size:14px;margin:6px 0}
+.ad{border:3px dashed var(--ink);background:repeating-linear-gradient(45deg,#fff,#fff 10px,#f1efe3 10px,#f1efe3 20px);min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;margin:10px 0;border-radius:6px}
+.bar{height:16px;border:3px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--mint)}
+table{width:100%;border-collapse:collapse;font-size:12px;display:block;overflow-x:auto}
+td,th{border:2px solid var(--ink);padding:4px 6px;text-align:left;white-space:nowrap}th{background:var(--sun)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;display:none;max-width:90%;z-index:9}
+.hero{text-align:center;padding:30px 10px}.hero h1{font-family:Bangers;font-weight:400;font-size:clamp(40px,10vw,76px);margin:0;color:var(--paper);text-shadow:4px 4px 0 var(--ink);line-height:1}
+.hero p{color:#fff;font-size:18px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:no-preference){.spin{animation:s 1s linear infinite;display:inline-block}@keyframes s{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="brand"><span id="logo">✴️</span> ComicForge</h1>
+  <div id="gemsPill" class="pill hidden">💎 <span id="gems">0</span></div>
+  <button id="authBtn" class="ghost">Sign in with Google</button>
+</header>
+
+<div id="landing" class="hero hidden">
+  <h1>Make your own comic book</h1>
+  <p>Sign in to get <b id="signupGems">1200</b> free gems and start drawing.</p>
+  <a class="btn" href="/auth/login">Sign in with Google</a>
+  <p id="noGoogle" class="hidden">Google login is not configured on this server.</p>
+</div>
+
+<div id="app" class="hidden">
+<nav id="tabs">
+  <button data-t="create" class="on">Create</button>
+  <button data-t="assistant">Assistant</button>
+  <button data-t="img2p">Image to prompt</button>
+  <button data-t="mine">My comics</button>
+  <button data-t="community">Community</button>
+  <button data-t="gems">Gems</button>
+  <button data-t="admin" class="hidden" id="adminTab">Admin</button>
+</nav>
+<main>
+  <section id="t-create" class="panel">
+    <h2>Create a comic</h2>
+    <label for="prompt">What happens in your comic?</label>
+    <textarea id="prompt" placeholder="A tiny robot learns to fly above a neon city at night..."></textarea>
+    <div class="row">
+      <div><label for="style">Style</label><select id="style"></select></div>
+      <div><label for="layout">Layout</label><select id="layout"></select></div>
+      <div><label for="size">Shape</label><select id="size"></select></div>
+    </div>
+    <p style="margin-top:14px"><button id="genBtn" class="pink">Generate – <span class="cost">10</span> 💎</button></p>
+    <div id="result" class="result"></div>
+  </section>
+
+  <section id="t-assistant" class="panel hidden">
+    <h2>AI assistant</h2>
+    <p class="hint">Ask for story ideas, characters, panel scripts or dialogue. Free to use.</p>
+    <div id="chat" class="chat"></div>
+    <label for="chatIn">Message</label>
+    <textarea id="chatIn" style="min-height:70px" placeholder="Give me a 4-panel story about a lighthouse cat"></textarea>
+    <p><button id="chatBtn">Send</button></p>
+  </section>
+
+  <section id="t-img2p" class="panel hidden">
+    <h2>Image to prompt</h2>
+    <p class="hint">Paste a link to an image on the web. We turn it into a prompt you can generate from.</p>
+    <label for="imgUrl">Image link (URL)</label>
+    <input id="imgUrl" type="url" placeholder="https://example.com/picture.jpg">
+    <p><button id="i2pBtn">Get prompt</button></p>
+    <textarea id="i2pOut" placeholder="Your prompt appears here"></textarea>
+    <p><button id="i2pUse" class="pink">Use in Create</button></p>
+  </section>
+
+  <section id="t-mine" class="panel hidden"><h2>My comics</h2><div id="mineGrid" class="grid"></div></section>
+  <section id="t-community" class="panel hidden"><h2>Community</h2><div id="comGrid" class="grid"></div></section>
+
+  <section id="t-gems" class="panel hidden">
+    <h2>Earn gems</h2>
+    <p class="hint">Daily bonus: <b id="dailyN">200</b> gems each new day you sign in. Each comic costs <b class="cost">10</b> gems.</p>
+    <p>Watch <b id="adLimit">3</b> short ads a day: <b id="adGems">25</b> gems each, plus <b id="adBonus">100</b> for finishing all of them.</p>
+    <div class="ad" id="adSlot"><span id="adText">Ad space</span></div>
+    <div class="bar"><i id="adBar"></i></div>
+    <p><button id="adBtn" class="pink">Watch an ad</button> <span id="adLeft" class="hint"></span></p>
+  </section>
+
+  <section id="t-admin" class="panel hidden">
+    <h2>Admin</h2>
+    <div class="row">
+      <div><label for="grantEmail">Grant gems to</label><input id="grantEmail" placeholder="user@gmail.com"></div>
+      <div><label for="grantAmt">Amount</label><input id="grantAmt" type="number" value="100"></div>
+    </div>
+    <p><button id="grantBtn">Grant</button></p>
+    <label for="logQ">Search logs</label><input id="logQ" placeholder="email, action or detail">
+    <p><button id="logBtn" class="ghost">Refresh logs</button></p>
+    <p class="hint" id="adminStats"></p>
+    <h2>Logs</h2><div id="logs"></div>
+    <h2>Users</h2><div id="users"></div>
+  </section>
+</main>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let CFG={},ME=null,chat=[];
+async function api(p,body){
+  const r=await fetch(p,{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined});
+  let d={};try{d=await r.json()}catch{}
+  if(!r.ok)throw new Error(d.detail||("Error "+r.status));return d;
+}
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",3800)}
+function busy(b,on,txt){if(on){b.dataset.t=b.innerHTML;b.disabled=true;b.innerHTML='<span class="spin">✴️</span> '+(txt||"Working...")}else{b.disabled=false;b.innerHTML=b.dataset.t}}
+function fill(sel,arr){$(sel).innerHTML=arr.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("")}
+
+async function init(){
+  CFG=await api("/api/config");
+  $("#logo").textContent=CFG.logo;
+  document.head.insertAdjacentHTML("beforeend",`<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>${CFG.logo}</text></svg>">`);
+  fill("#style",CFG.styles);fill("#layout",CFG.layouts);fill("#size",CFG.sizes);
+  $$(".cost").forEach(e=>e.textContent=CFG.gen_cost);
+  $("#dailyN").textContent=CFG.daily;$("#adLimit").textContent=CFG.ad_limit;$("#adGems").textContent=CFG.ad_gems;$("#adBonus").textContent=CFG.ad_bonus;$("#signupGems").textContent=CFG.signup;
+  try{ME=await api("/api/me");showApp()}catch{showLanding()}
+}
+function showLanding(){
+  $("#landing").classList.remove("hidden");$("#app").classList.add("hidden");$("#gemsPill").classList.add("hidden");
+  $("#authBtn").textContent="Sign in with Google";$("#authBtn").onclick=()=>location.href="/auth/login";
+  if(!CFG.google)$("#noGoogle").classList.remove("hidden");
+}
+function showApp(){
+  $("#landing").classList.add("hidden");$("#app").classList.remove("hidden");$("#gemsPill").classList.remove("hidden");
+  $("#authBtn").textContent="Sign out";$("#authBtn").onclick=()=>location.href="/auth/logout";
+  if(ME.is_admin)$("#adminTab").classList.remove("hidden");
+  setGems(ME.gems);adInfo();
+}
+function setGems(n){ME.gems=n;$("#gems").textContent=n}
+function adInfo(){$("#adLeft").textContent=ME.ads_left>0?`${ME.ads_left} left today`:"All done today. Back tomorrow!";$("#adBtn").disabled=ME.ads_left<=0}
+
+$("#tabs").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  $$("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  $$("main section").forEach(s=>s.classList.add("hidden"));$("#t-"+b.dataset.t).classList.remove("hidden");
+  if(b.dataset.t==="mine")loadMine();if(b.dataset.t==="community")loadCom();if(b.dataset.t==="admin")loadAdmin();
+};
+
+/* create */
+$("#genBtn").onclick=async()=>{
+  const b=$("#genBtn");busy(b,true,"Drawing... this can take a minute");
+  try{
+    const d=await api("/api/generate",{prompt:$("#prompt").value,style:$("#style").value,layout:$("#layout").value,size:$("#size").value});
+    setGems(d.gems);
+    $("#result").innerHTML=`<img src="${d.url}" alt="Your comic"><a class="btn" href="${d.url}?dl=1">Download PNG</a> <button class="ghost" id="pubBtn">Share to community</button>`;
+    $("#pubBtn").onclick=()=>publish(d.id);
+  }catch(e){toast(e.message)}finally{busy(b,false)}
+};
+async function publish(id){
+  const title=prompt("Title for your comic?","My comic");if(title===null)return;
+  try{await api("/api/publish",{id,title,public:true});toast("Shared to the community")}catch(e){toast(e.message)}
+}
+
+/* assistant */
+function drawChat(){
+  $("#chat").innerHTML=chat.map((m,i)=>`<div class="bub ${m.role==="user"?"u":"a"}">${esc(m.content)}${m.role==="assistant"?`<div><button class="ghost" style="margin-top:8px;padding:4px 8px;font-size:13px" data-use="${i}">Send to Create</button></div>`:""}</div>`).join("");
+  $("#chat").scrollTop=1e9;
+}
+$("#chat").onclick=e=>{const b=e.target.closest("[data-use]");if(!b)return;
+  const t=chat[b.dataset.use].content;const m=t.match(/```(?:prompt)?\s*([\s\S]*?)```/);
+  $("#prompt").value=(m?m[1]:t).trim();$('[data-t="create"]').click();toast("Prompt copied to Create")};
+$("#chatBtn").onclick=async()=>{
+  const v=$("#chatIn").value.trim();if(!v)return;
+  chat.push({role:"user",content:v});$("#chatIn").value="";drawChat();const b=$("#chatBtn");busy(b,true,"Thinking...");
+  try{const d=await api("/api/assistant",{messages:chat});chat.push({role:"assistant",content:d.reply})}catch(e){toast(e.message)}
+  finally{busy(b,false);drawChat()}
+};
+
+/* image to prompt */
+$("#i2pBtn").onclick=async()=>{
+  const b=$("#i2pBtn");busy(b,true,"Reading image...");
+  try{const d=await api("/api/img2prompt",{url:$("#imgUrl").value});$("#i2pOut").value=d.prompt}catch(e){toast(e.message)}finally{busy(b,false)}
+};
+$("#i2pUse").onclick=()=>{$("#prompt").value=$("#i2pOut").value;$('[data-t="create"]').click()};
+
+/* galleries */
+function cardMine(r){return `<div class="card"><img loading="lazy" src="/img/${r.id}.png" alt="${esc(r.title)}"><div class="meta"><b>${esc(r.title)}</b>
+ <a class="btn" style="padding:6px 8px;font-size:13px" href="/img/${r.id}.png?dl=1">Download PNG</a>
+ <button class="ghost" style="padding:6px 8px;font-size:13px" data-pub="${r.id}" data-on="${r.public?0:1}">${r.public?"Remove from community":"Share"}</button></div></div>`}
+async function loadMine(){
+  const rows=await api("/api/my");$("#mineGrid").innerHTML=rows.map(cardMine).join("")||'<p class="hint">Nothing here yet. Make your first comic in Create.</p>';
+}
+$("#mineGrid").onclick=async e=>{const b=e.target.closest("[data-pub]");if(!b)return;
+  const on=b.dataset.on==="1";let title="My comic";if(on){title=prompt("Title?","My comic");if(title===null)return}
+  try{await api("/api/publish",{id:b.dataset.pub,title,public:on});loadMine()}catch(x){toast(x.message)}};
+async function loadCom(){
+  const rows=await api("/api/community");
+  $("#comGrid").innerHTML=rows.map(r=>`<div class="card"><img loading="lazy" src="/img/${r.id}.png" alt="${esc(r.title)}"><div class="meta"><b>${esc(r.title)}</b><span>by ${esc(r.author)}</span>
+  <button class="${r.liked?"pink":"ghost"}" style="padding:6px 8px;font-size:13px" data-like="${r.id}">♥ ${r.likes}</button></div></div>`).join("")||'<p class="hint">No shared comics yet. Be the first!</p>';
+}
+$("#comGrid").onclick=async e=>{const b=e.target.closest("[data-like]");if(!b)return;try{await api("/api/like",{id:b.dataset.like});loadCom()}catch(x){toast(x.message)}};
+
+/* ads */
+$("#adBtn").onclick=async()=>{
+  const b=$("#adBtn");b.disabled=true;
+  try{
+    const s=await api("/api/ad/start",{});let left=s.seconds;
+    /* Replace this placeholder with your ad network's unit (AdSense, AdMob web, etc.) */
+    const iv=setInterval(()=>{left--;$("#adBar").style.width=(100*(s.seconds-left)/s.seconds)+"%";$("#adText").textContent=`Ad playing... ${Math.max(left,0)}s`},1000);
+    $("#adText").textContent=`Ad playing... ${left}s`;
+    await new Promise(r=>setTimeout(r,s.seconds*1000+400));clearInterval(iv);
+    const d=await api("/api/ad/complete",{token:s.token});
+    ME=await api("/api/me");setGems(ME.gems);ME.ads_left=Math.max(0,CFG.ad_limit-ME.ads_count);
+    toast(`+${d.earned} gems`);
+  }catch(e){toast(e.message)}
+  $("#adText").textContent="Ad space";$("#adBar").style.width="0";adInfo();
+};
+
+/* admin */
+async function loadAdmin(){
+  try{
+    const [l,u]=await Promise.all([api("/api/admin/logs?q="+encodeURIComponent($("#logQ").value)),api("/api/admin/users")]);
+    $("#adminStats").textContent=`${u.users.length} users, ${u.images} images generated`;
+    $("#logs").innerHTML="<table><tr><th>Time</th><th>User</th><th>Action</th><th>Gems</th><th>Detail</th><th>IP</th></tr>"+l.map(r=>`<tr><td>${new Date(r.ts*1000).toLocaleString()}</td><td>${esc(r.email)}</td><td>${esc(r.action)}</td><td>${r.delta}</td><td>${esc(r.detail)}</td><td>${esc(r.ip)}</td></tr>`).join("")+"</table>";
+    $("#users").innerHTML="<table><tr><th>Email</th><th>Name</th><th>Gems</th></tr>"+u.users.map(r=>`<tr><td>${esc(r.email)}</td><td>${esc(r.name)}</td><td>${r.gems}</td></tr>`).join("")+"</table>";
+  }catch(e){toast(e.message)}
+}
+$("#logBtn").onclick=loadAdmin;
+$("#grantBtn").onclick=async()=>{try{await api("/api/admin/grant",{email:$("#grantEmail").value,amount:+$("#grantAmt").value});toast("Gems granted");loadAdmin()}catch(e){toast(e.message)}};
+init();
+</script>
+</body>
+</html>
